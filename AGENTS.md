@@ -36,6 +36,7 @@ Own observable-level projections of cosmological spectra and mixed background si
 
 ```bash
 python3 scripts/check_specification.py
+PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
 See [requirements](SPECIFICATIONS.md), [architecture](ARCHITECTURE.md) and [validation](docs/VALIDATION.md).

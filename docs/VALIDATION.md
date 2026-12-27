@@ -1,6 +1,6 @@
 # Validation
 
-The scientific requirements and interface design are defined. Model implementations and physical validation are planned.
+Reference observable projection, nonnegative independent-component aggregation and gamma-distributed averaged periodogram sampling are implemented.
 
 | Qualification | Evidence |
 | --- | --- |
@@ -20,3 +20,9 @@ The scientific requirements and interface design are defined. Model implementati
 - LC-06: Deliver independent model configuration, simulation, visualization and result export examples.
 
 Scientific results and performance targets are not established by documentation or contract tests alone.
+
+## Spectral research reference
+
+- LC-02.1 / LC-03.1: explicit supplied power response, closure of independent auto-PSDs, reproducibility and analytic Gamma mean/variance on 12,000 independent draws are tested.
+- The Gamma model assumes independent proper complex coefficients and constant mean PSD in a bin. It is not a time series simulation or a full complex CSD model.
+- Scientific contexts: [LISA spectral separation](https://doi.org/10.1103/PhysRevD.103.103529); [modulated DWD foreground](https://doi.org/10.1093/mnras/stab2575); [phase transitions](https://doi.org/10.1088/1475-7516/2023/02/056).

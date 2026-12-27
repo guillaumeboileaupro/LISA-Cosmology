@@ -8,7 +8,7 @@ LISA-projected cosmological spectra, simulated stochastic observations, foregrou
 
 ## Development status
 
-The scientific requirements and interface design are defined. Model implementations and physical validation are planned.
+Reference observable projection, nonnegative independent-component aggregation and gamma-distributed averaged periodogram sampling are implemented.
 
 ## Technology
 
@@ -30,6 +30,7 @@ Python; optional Rust and C++ numerical kernels. Linux is the target platform. R
 
 ```bash
 python3 scripts/check_specification.py
+PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
 - [Requirements](SPECIFICATIONS.md)

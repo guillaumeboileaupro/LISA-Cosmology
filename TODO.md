@@ -16,3 +16,7 @@ Complete these checkpoints within their parent tasks; keep the parent open until
 - [ ] **LC-04.1 - Integrate astrophysical foreground spectra**: Accept Galactic and extragalactic DWD, EMRI and compact-binary model outputs with schema, uncertainty and normalization checks.
 - [ ] **LC-05.1 - Compare stationary and segmented observations**: Validate PSD/CSD conventions, orbital segmentation, cross terms and consistency of combined and per-segment spectra.
 - [ ] **LC-06.1 - Provide reproducible background workflows**: Expose model choice, parameter domain, response metadata, plots and machine-readable spectra via CLI and notebooks.
+
+## Current spectral research implementation
+
+- Reference observable projection, nonnegative independent-component aggregation and gamma-distributed averaged periodogram sampling are implemented. See [validation](docs/VALIDATION.md). Further acceptance criteria remain open.

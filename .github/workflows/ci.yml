@@ -19,3 +19,5 @@ jobs:
           persist-credentials: false
       - name: Validate repository documents
         run: python3 scripts/check_specification.py
+      - name: Run implementation tests
+        run: PYTHONPATH=src python3 -m unittest discover -s tests -v
