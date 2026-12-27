@@ -6,3 +6,13 @@
 - [ ] **LC-04 - Integrate foreground model interfaces**: Compose optional astrophysical foreground models without embedding statistical separation algorithms in the detector adapter.
 - [ ] **LC-05 - Qualify projected spectra and covariance**: Verify spectral normalization, channel consistency, limiting behavior, numerical accuracy and reference comparisons.
 - [ ] **LC-06 - Package reproducible workflows**: Deliver independent model configuration, simulation, visualization and result export examples.
+
+## Implementation checkpoints
+
+Complete these checkpoints within their parent tasks; keep the parent open until its acceptance checks are satisfied.
+
+- [ ] **LC-02.1 - Develop channel and frequency response projections**: Map cosmological strain spectra into LISA observables with explicit conventions; check limiting frequencies and cross-channel covariance.
+- [ ] **LC-03.1 - Build component-separated SGWB simulations**: Generate cosmological-only, instrument-only, foreground-only and combined fixtures; keep individual components and test closure in time and frequency domains.
+- [ ] **LC-04.1 - Integrate astrophysical foreground spectra**: Accept Galactic and extragalactic DWD, EMRI and compact-binary model outputs with schema, uncertainty and normalization checks.
+- [ ] **LC-05.1 - Compare stationary and segmented observations**: Validate PSD/CSD conventions, orbital segmentation, cross terms and consistency of combined and per-segment spectra.
+- [ ] **LC-06.1 - Provide reproducible background workflows**: Expose model choice, parameter domain, response metadata, plots and machine-readable spectra via CLI and notebooks.

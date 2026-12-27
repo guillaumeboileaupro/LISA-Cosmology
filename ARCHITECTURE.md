@@ -8,6 +8,8 @@ LISA-projected cosmological spectra, simulated stochastic observations, foregrou
 
 ## Component boundary
 
+Own observable-level projections of cosmological spectra and mixed background simulations. GW-Cosmology owns physical spectra; LISA-TDI owns instrument response.
+
 The implementation owns domain interfaces and scientific validation. Data formats may vary by workload but shared schema versions, units, axes and provenance remain explicit. Native implementations use stable data interfaces and are independently validated. Release dependencies are versioned only when compatible artifacts exist; the initial integration contracts do not imply that dependencies have already been released.
 
 ## Dependencies

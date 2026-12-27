@@ -54,3 +54,19 @@ Deliver independent model configuration, simulation, visualization and result ex
 2. Implement the domain-specific functionality and compare against documented references.
 3. Integrate compatible dependency releases with contract tests.
 4. Qualify Linux distribution artifacts and document limitations.
+
+## Implementation sequence and acceptance
+
+Own observable-level projections of cosmological spectra and mixed background simulations. GW-Cosmology owns physical spectra; LISA-TDI owns instrument response.
+
+Start with contracts and independently runnable synthetic fixtures. Implement model families in isolation; integrate only compatible interfaces. Run scientific reference comparisons separately from software checks.
+
+| Checkpoint | Parent | Work | Acceptance evidence |
+| --- | --- | --- | --- |
+| LC-02.1 | LC-02 | Develop channel and frequency response projections | Map cosmological strain spectra into LISA observables with explicit conventions; check limiting frequencies and cross-channel covariance. |
+| LC-03.1 | LC-03 | Build component-separated SGWB simulations | Generate cosmological-only, instrument-only, foreground-only and combined fixtures; keep individual components and test closure in time and frequency domains. |
+| LC-04.1 | LC-04 | Integrate astrophysical foreground spectra | Accept Galactic and extragalactic DWD, EMRI and compact-binary model outputs with schema, uncertainty and normalization checks. |
+| LC-05.1 | LC-05 | Compare stationary and segmented observations | Validate PSD/CSD conventions, orbital segmentation, cross terms and consistency of combined and per-segment spectra. |
+| LC-06.1 | LC-06 | Provide reproducible background workflows | Expose model choice, parameter domain, response metadata, plots and machine-readable spectra via CLI and notebooks. |
+
+Record the exact test command, input/model versions, expected quantities and tolerance rationale in the validation documentation. Mark a checkpoint complete only when its required evidence exists.
