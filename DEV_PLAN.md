@@ -70,3 +70,12 @@ Start with contracts and independently runnable synthetic fixtures. Implement mo
 | LC-06.1 | LC-06 | Provide reproducible background workflows | Expose model choice, parameter domain, response metadata, plots and machine-readable spectra via CLI and notebooks. |
 
 Record the exact test command, input/model versions, expected quantities and tolerance rationale in the validation documentation. Mark a checkpoint complete only when its required evidence exists.
+
+## Next cross-repository qualification gate
+
+Execute the new domain-specific milestones listed in TODO.md in their
+declared dependency order. Require numerical reference comparisons,
+explicit observation/calibration/geometry metadata, and independent
+simulation realizations before closing a parent milestone. Do not
+treat the deterministic harmonic or illustrative correlated-noise
+pilot as a qualified broadband astrophysical dataset.
