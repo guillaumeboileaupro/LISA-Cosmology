@@ -20,3 +20,8 @@ Complete these checkpoints within their parent tasks; keep the parent open until
 ## Current spectral research implementation
 
 - Reference observable projection, nonnegative independent-component aggregation and gamma-distributed averaged periodogram sampling are implemented. See [validation](docs/VALIDATION.md). Further acceptance criteria remain open.
+
+## Observation and spectral qualification checkpoints
+
+- [ ] Compare one cosmological strain PSD projected by the named TDI response into fractional-frequency channel covariance; test transfer zeros and units without dividing by an unvalidated response.
+- [ ] Qualify separately noise-only, signal-only and foreground-only small realizations, followed by mixed samples and their measured periodograms and cross-spectra.
