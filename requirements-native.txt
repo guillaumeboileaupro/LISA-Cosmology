@@ -1,0 +1,3 @@
+-r requirements-test.txt
+gw-cosmology-native @ git+https://github.com/guillaumeboileaupro/GW-Cosmology.git@25d1b45346400047fc9fb481d220d900e848bc03#subdirectory=native/python
+lisa-tdi-native @ git+https://github.com/guillaumeboileaupro/LISA-TDI.git@fe629dd3fb1e6e86448e22afba732ebcb7eeaadb#subdirectory=native/python

@@ -36,7 +36,7 @@ class LocalBackgroundTests(unittest.TestCase):
 
     def test_long_wavelength_and_provenance(self):
         result=project_local_isotropic_background(self.record(),[0.,100.],
-            geometry=self.geometry,geometry_provenance=self.meta,sky=self.sky,generation=2)
+            geometry=self.geometry,geometry_provenance=self.meta,sky=self.sky,generation=2,backend="reference")
         self.assertEqual(result.epochs_s,(0.,100.))
         self.assertEqual(result.strain.provenance.observable,Observable.STRAIN)
         for rec in result.spectra:
@@ -52,7 +52,7 @@ class LocalBackgroundTests(unittest.TestCase):
                                    result.spectra[1].spectrum.values,rtol=1e-12,atol=1e-50)
 
     def test_reject_wrong_strain_calibration_and_observable(self):
-        kw=dict(geometry=self.geometry,geometry_provenance=self.meta,sky=self.sky,generation=2)
+        kw=dict(geometry=self.geometry,geometry_provenance=self.meta,sky=self.sky,generation=2,backend="reference")
         for record in (self.record("per_polarization"),self.record(observable=Observable.FRACTIONAL_FREQUENCY)):
             with self.assertRaises(ValueError):
                 project_local_isotropic_background(record,[0.],**kw)
@@ -61,7 +61,7 @@ class LocalBackgroundTests(unittest.TestCase):
 
     def test_xyz_aet_consistency(self):
         from lisa_tdi.channel_basis import xyz_to_aet
-        kw=dict(geometry=self.geometry,geometry_provenance=self.meta,sky=self.sky,generation=1)
+        kw=dict(geometry=self.geometry,geometry_provenance=self.meta,sky=self.sky,generation=1,backend="reference")
         xyz=project_local_isotropic_background(self.record(),[0.],basis="XYZ",**kw)
         aet=project_local_isotropic_background(self.record(),[0.],basis="AET",**kw)
         np.testing.assert_array_equal(aet.spectra[0].spectrum.values,

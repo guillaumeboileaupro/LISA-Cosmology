@@ -1,4 +1,5 @@
 numpy==2.3.5
-gw-core[spectral] @ git+https://github.com/guillaumeboileaupro/GW-Core.git@aa01340f2d8dd53e0538c675d21ca4597c8786b5
-gw-cosmology @ git+https://github.com/guillaumeboileaupro/GW-Cosmology.git@cab24d640a352e7464662ddfdc06da812c4a1820
-lisa-tdi[spectral] @ git+https://github.com/guillaumeboileaupro/LISA-TDI.git@c9350934bb2ab04350b313a2b44ce207230fa9d1
+gw-core[spectral] @ git+https://github.com/guillaumeboileaupro/GW-Core.git@b23ce0ae7577e9cb2fd25872e75c84f3be87db6d
+gw-cosmology @ git+https://github.com/guillaumeboileaupro/GW-Cosmology.git@25d1b45346400047fc9fb481d220d900e848bc03
+lisa-tdi[spectral] @ git+https://github.com/guillaumeboileaupro/LISA-TDI.git@fe629dd3fb1e6e86448e22afba732ebcb7eeaadb
+gw-constants @ git+https://github.com/guillaumeboileaupro/GW-Constants.git@9fe32be3d39e883388903c8738179a75d7972c1c

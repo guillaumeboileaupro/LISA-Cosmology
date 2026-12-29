@@ -5,7 +5,10 @@ import unittest
 import numpy as np
 
 from gw_core.contracts import FrequencyAxis
-from lisa_cosmology.phase_transition import PhaseTransitionParameters, phase_transition_spectrum
+from lisa_cosmology.phase_transition import PhaseTransitionParameters, phase_transition_spectrum as _phase_transition_spectrum
+
+def phase_transition_spectrum(axis, parameters):
+    return _phase_transition_spectrum(axis,parameters,backend="reference")
 
 
 class PhaseTransitionTests(unittest.TestCase):

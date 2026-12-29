@@ -81,3 +81,16 @@ treat the deterministic harmonic or illustrative correlated-noise
 pilot as a qualified broadband astrophysical dataset.
 
 LC-02.2 has a numerical local-response integration on shared ESA geometry. LC-02.3 qualifies native backend integration; LC-03.3 gates actual independent sky/strain stochastic realizations. Keep parent tasks open.
+
+## Native production gate
+
+Rust-first production on Linux; independent C++20 scientific and CUDA/ROCm backends where justified. Python is a reference, notebook/CLI interface or framework-specific adapter, not the sole production engine. PyO3 binds Rust and pybind11 binds C++; common versioned data contracts, parallel CPU and distributed Slurm/HTCondor task design are required from the start. No unconditional CUDA dependency or silent backend fallback.
+
+Compose the native GW-Cosmology spectra and LISA-TDI kernels using versioned contracts; port projection/simulation orchestration to Rust while keeping Python scientific analysis and provenance.
+
+1. Inventory validated reference kernels and boundary contracts.
+2. Implement independent Rust production libraries and C++ scientific/GPU kernels by demonstrated need; expose safe PyO3/pybind11 adapters.
+3. Compare against Python/reference physics using versioned constants, data, seeds and tolerances.
+4. Measure parallel scaling, memory, deterministic CPU behavior and supported GPU/HPC execution through GW-Compute; preserve Linux-only qualification.
+
+Python-only implementation is not production completion.
