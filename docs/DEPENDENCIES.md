@@ -11,3 +11,5 @@
 | [EMRIs](https://github.com/guillaumeboileaupro/EMRIs) | Optional adapter or integration |
 
 Each integration records the compatible release and shared schema version in its manifest. Package dependency constraints are added only after the referenced artifacts and their interfaces are available. Optional GPU, scheduler, model and framework adapters do not prevent basic independent installation.
+
+The optional spectral integration is exercised against exact commits in requirements-test.txt, not unverified releases.

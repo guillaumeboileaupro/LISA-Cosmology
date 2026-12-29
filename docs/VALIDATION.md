@@ -26,3 +26,28 @@ Scientific results and performance targets are not established by documentation 
 - LC-02.1 / LC-03.1: explicit supplied power response, closure of independent auto-PSDs, reproducibility and analytic Gamma mean/variance on 12,000 independent draws are tested.
 - The Gamma model assumes independent proper complex coefficients and constant mean PSD in a bin. It is not a time series simulation or a full complex CSD model.
 - Scientific contexts: [LISA spectral separation](https://doi.org/10.1103/PhysRevD.103.103529); [modulated DWD foreground](https://doi.org/10.1093/mnras/stab2575); [phase transitions](https://doi.org/10.1088/1475-7516/2023/02/056).
+
+## Local physical model projection
+
+The optional spectral integration uses immutable Git commits in
+requirements-test.txt. Tests cover total one-sided strain convention,
+model peak and independent Omega-to-strain relation, exact manifest hash,
+observable/normalization rejection, analytic equilateral low-frequency
+limit, DC, AET/XYZ equivalence, and source/geometry metadata. The
+phase-transition model is the double-break reference in GW-Cosmology,
+not a new microphysics model.
+
+Run `python -m pip install -r requirements-test.txt -e ".[spectral]"`
+and `python -m unittest discover -s tests -v` (8 tests).
+Run `OPENBLAS_NUM_THREADS=1 python scripts/local_background_pilot.py /path/to/esa-orbits`
+with the same three SHA-256-pinned ESA OEM files as LISA-TDI's directional
+pilot. 4 epochs (0,91,182,273 days), 16 frequencies (0.1-100 mHz), TDI-2,
+12x24 and 24x48 quadrature. Illustrative parameters: peak 3 mHz,
+Omega_peak=1e-10, break ratio 0.3, intermediate slope 1,
+H0=2.2e-18 s^-1 (not a fit or an inferred cosmology).
+The maximum relative complex covariance refinement difference was
+3.05e-13; the maximum imaginary off-diagonal entry / largest matrix
+entry was 1.94e-2. Runtime 0.75 s; peak RSS 29,604 KiB.
+Local model only; neither an actual observed GW background nor a
+nonstationary realization. Input model and geometry remain separate.
+The pilot reports all complex cross-spectra and model provenance as JSON.

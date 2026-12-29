@@ -48,3 +48,10 @@ Python; optional Rust and C++ numerical kernels. CPU execution is the reference 
 - Version constraints and schema compatibility tests before adding runtime dependencies.
 - Native bindings are optional until their platform builds and numerical checks pass.
 - No circular dependency between implementation packages.
+
+## Local covariance interface
+
+The Python reference adapter composes the GW-Cosmology physical
+spectrum and LISA-TDI local response. GW-Core carries model covariance
+and provenance. The native production path remains to be qualified;
+do not reimplement detector or cosmological kernels in this adapter.
