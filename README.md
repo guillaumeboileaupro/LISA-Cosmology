@@ -12,7 +12,9 @@ Reference observable projection, nonnegative independent-component aggregation a
 
 ## Technology
 
-Python; optional Rust and C++ numerical kernels. Linux is the target platform. Releases are distributed through GitHub Releases and applicable Python and Conda package channels.
+Rust-first production on Linux; independent C++20 scientific and CUDA/ROCm backends where justified. Python is a reference, notebook/CLI interface or framework-specific adapter, not the sole production engine. PyO3 binds Rust and pybind11 binds C++; common versioned data contracts, parallel CPU and distributed Slurm/HTCondor task design are required from the start. No unconditional CUDA dependency or silent backend fallback.
+
+Compose the native GW-Cosmology spectra and LISA-TDI kernels using versioned contracts; port projection/simulation orchestration to Rust while keeping Python scientific analysis and provenance.
 
 ## Dependencies
 
@@ -54,3 +56,5 @@ complex XYZ/AET theoretical covariance per epoch with the separate
 latent model and geometry provenance. See [validation](docs/VALIDATION.md).
 No stationary approximation across all orbital epochs or stochastic
 observation claim is implied.
+
+Production model evaluation and angular integration now default to the explicitly pinned Rust/PyO3 engines. Install on Linux with `python -m pip install -r requirements-native.txt -e ".[spectral]"`. Select `backend="reference"` explicitly for Python validation; missing native libraries cannot silently change the algorithm. The Python adapter still orchestrates provenance and retarded geometry preparation.

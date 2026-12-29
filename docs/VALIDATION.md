@@ -39,7 +39,7 @@ not a new microphysics model.
 
 Run `python -m pip install -r requirements-test.txt -e ".[spectral]"`
 and `python -m unittest discover -s tests -v` (8 tests).
-Run `OPENBLAS_NUM_THREADS=1 python scripts/local_background_pilot.py /path/to/esa-orbits`
+Run `OPENBLAS_NUM_THREADS=1 python scripts/local_background_pilot.py /path/to/esa-orbits --backend reference`
 with the same three SHA-256-pinned ESA OEM files as LISA-TDI's directional
 pilot. 4 epochs (0,91,182,273 days), 16 frequencies (0.1-100 mHz), TDI-2,
 12x24 and 24x48 quadrature. Illustrative parameters: peak 3 mHz,
@@ -51,3 +51,5 @@ entry was 1.94e-2. Runtime 0.75 s; peak RSS 29,604 KiB.
 Local model only; neither an actual observed GW background nor a
 nonstationary realization. Input model and geometry remain separate.
 The pilot reports all complex cross-spectra and model provenance as JSON.
+
+Native path: install `requirements-native.txt` and run the same pilot with `--backend rust --workers 4`. The native CI compares an end-to-end synthetic phase-transition spectrum and local covariance to the explicitly independent reference backend. The native CReMA pilot has not yet been executed; previous measured CReMA figures describe the Python reference.

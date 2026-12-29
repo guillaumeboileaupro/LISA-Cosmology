@@ -44,17 +44,21 @@ class LocalBackground:
     generation: int
     sky: SkyQuadrature
     spectra: tuple[SpectralRecord, ...]
+    backend: str
+    workers: int
 
 
 def project_local_isotropic_background(strain, epochs_s, *, geometry,
                                        geometry_provenance, sky, generation,
-                                       basis="AET") -> LocalBackground:
+                                       basis="AET", backend="rust", workers=1) -> LocalBackground:
     """Apply R(t,f)*S_h(f) without inversion, interpolation or extra factors.
 
     Input is a theoretical GW-Core strain record with a single total_strain
     channel and the explicit total sky/polarization calibration. Output
     records retain the original frequency axis and analysis band. They
     are local theoretical covariance, not empirical or global moving PSDs.
+    Explicit backend="reference" selects the Python oracle; native import
+    failure raises rather than silently switching engines.
     """
     if (not isinstance(strain,SpectralRecord)
             or strain.provenance.kind is not SpectrumKind.MODEL
@@ -64,7 +68,9 @@ def project_local_isotropic_background(strain, epochs_s, *, geometry,
             or not isinstance(geometry_provenance,GeometryProvenance)
             or not isinstance(sky,SkyQuadrature)
             or type(generation) is not int or generation not in (1,2)
-            or basis not in ("XYZ","AET") or np.iscomplexobj(epochs_s)):
+            or basis not in ("XYZ","AET") or np.iscomplexobj(epochs_s)
+            or backend not in ("rust","reference") or type(workers) is not int
+            or not 1<=workers<=256 or (backend=="reference" and workers!=1)):
         raise ValueError("explicit theoretical total-strain, geometry and basis required")
     times=np.asarray(epochs_s,dtype=float)
     if times.ndim != 1 or not len(times) or not np.isfinite(times).all() or np.any(np.diff(times)<=0):
@@ -73,8 +79,13 @@ def project_local_isotropic_background(strain, epochs_s, *, geometry,
     if np.any(psd.imag != 0) or np.any(psd.real < 0):
         raise ValueError("total strain PSD must be real and nonnegative")
     axis=strain.spectrum.frequencies
-    response=isotropic_xyz_response(times,axis.frequencies_hz,geometry=geometry,sky=sky,
-                                    generation=generation)
+    if backend=="rust":
+        from lisa_tdi.native_sky import isotropic_xyz_response_native
+        response=isotropic_xyz_response_native(times,axis.frequencies_hz,geometry=geometry,
+                                                sky=sky,generation=generation,workers=workers)
+    else:
+        response=isotropic_xyz_response(times,axis.frequencies_hz,geometry=geometry,sky=sky,
+                                        generation=generation)
     provenance=SpectralProvenance(
         SpectrumKind.MODEL,Observable.FRACTIONAL_FREQUENCY,
         strain.provenance.analysis_band_hz,
@@ -89,4 +100,4 @@ def project_local_isotropic_background(strain, epochs_s, *, geometry,
             spectrum=xyz_to_aet(spectrum)
         records.append(SpectralRecord(spectrum,provenance))
     return LocalBackground(strain,geometry_provenance,tuple(times.tolist()),generation,sky,
-                           tuple(records))
+                           tuple(records),backend,workers)

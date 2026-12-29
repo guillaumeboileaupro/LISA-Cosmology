@@ -40,3 +40,10 @@ Complete these checkpoints within their parent tasks; keep the parent open until
 - [x] Project on four CReMA 2.0 epochs, 16 bins over 0.1-100 mHz, with full complex AET covariance and geometry metadata. Quadrature refinement max relative difference 3.05e-13; maximum imaginary cross term relative to strongest matrix entry 1.94e-2. See [validation](docs/VALIDATION.md).
 - [ ] **LC-02.3**: Qualify native production kernels and shared constants according to the agreed Rust-first architecture; keep Python as the reference/interface, not the sole production implementation.
 - [ ] **LC-03.3**: Implement and validate physically normalized independent sky Fourier draws in LISA-TDI; preserve realization identity and separate latent sky/strain from the observed segment covariance before introducing foregrounds.
+
+## Native-first architecture correction
+
+- [ ] **Native production gate**: Compose the native GW-Cosmology spectra and LISA-TDI kernels using versioned contracts; port projection/simulation orchestration to Rust while keeping Python scientific analysis and provenance. Record owned native API, shared data schema, independent scientific parity, Linux build, parallel CPU and bounded-memory measurements. Qualify CUDA/ROCm and distributed execution by workload; do not close this gate on documentation or Python-only tests.
+- [ ] **Constants and configuration gate**: Audit all physical literals and consume versioned GW-Constants where applicable; retain explicit configuration, reference fixtures and historical parameter sets; test unit and binary64 parity.
+
+- [ ] Native integration gate: Rust-default phase-transition spectrum and angular covariance connected to pinned engines. Verify end-to-end parity in CI, then run CReMA native pilot, measure process RSS and wall time, and port remaining geometry/observation orchestration. Do not mark the entire native production gate done.

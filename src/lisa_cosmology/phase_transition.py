@@ -29,25 +29,37 @@ class PhaseTransitionSpectrum:
     omega: tuple[float, ...]
     strain: SpectralRecord
     manifest_json: str
+    backend: str
+    workers: int
 
 
 def phase_transition_spectrum(axis: FrequencyAxis,
-                              parameters: PhaseTransitionParameters) -> PhaseTransitionSpectrum:
+                              parameters: PhaseTransitionParameters, *, backend="rust",
+                              workers=1) -> PhaseTransitionSpectrum:
     """Evaluate the named GW-Cosmology model, preserve Omega and total strain.
 
     Frequencies must be strictly positive; no implicit DC extrapolation.
     A canonical manifest hashes the input parameterization and exact grid.
     The implementation version is pinned by the integration requirements.
     """
-    if not isinstance(axis,FrequencyAxis) or not isinstance(parameters,PhaseTransitionParameters):
+    if (not isinstance(axis,FrequencyAxis) or not isinstance(parameters,PhaseTransitionParameters)
+            or backend not in ("rust","reference") or type(workers) is not int
+            or not 1<=workers<=256 or (backend=="reference" and workers!=1)):
         raise ValueError("explicit frequency axis and phase-transition parameters required")
     f=tuple(float(x) for x in axis.frequencies_hz)
     if f[0] <= 0:
         raise ValueError("phase-transition spectrum requires positive frequencies")
     p=parameters
-    omega=tuple(phase_transition_omega(x,p.peak_hz,p.omega_peak,p.break_ratio,
-                                       p.intermediate_slope) for x in f)
-    sh=np.array([omega_to_strain_psd(x,y,p.hubble_s_inv) for x,y in zip(f,omega)])
+    if backend=="rust":
+        from gw_cosmology_native import phase_transition_spectrum as native_spectrum
+        pairs=native_spectrum(list(f),p.peak_hz,p.omega_peak,p.break_ratio,
+                              p.intermediate_slope,p.hubble_s_inv,workers)
+        omega=tuple(x[0] for x in pairs)
+        sh=np.array([x[1] for x in pairs])
+    else:
+        omega=tuple(phase_transition_omega(x,p.peak_hz,p.omega_peak,p.break_ratio,
+                                          p.intermediate_slope) for x in f)
+        sh=np.array([omega_to_strain_psd(x,y,p.hubble_s_inv) for x,y in zip(f,omega)])
     model_id="GW-Cosmology/phase-transition-double-break-v1"
     manifest=json.dumps(dict(model=model_id,parameters=asdict(p),frequency_hz=f),
                         sort_keys=True,separators=(",",":"),allow_nan=False)
@@ -55,4 +67,4 @@ def phase_transition_spectrum(axis: FrequencyAxis,
     spectrum=SpectralMatrix(axis,("total_strain",),Observable.STRAIN.value,sh[:,None,None])
     metadata=SpectralProvenance(SpectrumKind.MODEL,Observable.STRAIN,(f[0],f[-1]),
                                 TOTAL_STRAIN_CALIBRATION,model_id,(digest,))
-    return PhaseTransitionSpectrum(p,omega,SpectralRecord(spectrum,metadata),manifest)
+    return PhaseTransitionSpectrum(p,omega,SpectralRecord(spectrum,metadata),manifest,backend,workers)

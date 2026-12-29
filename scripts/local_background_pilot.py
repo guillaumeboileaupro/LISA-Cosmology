@@ -22,7 +22,7 @@ HASHES = (
 EPOCH = "2038-01-01T00:00:00"
 
 
-def run(directory):
+def run(directory,backend="rust",workers=1):
     start=time.perf_counter()
     geometry=GeometricDelays(tuple(read_esa_oem(
         directory/f"trajectory_out_mida-20deg_cw_sg-2nmss_may_launch_lisa{j+1}.oem",
@@ -32,11 +32,11 @@ def run(directory):
     f=np.geomspace(.0001,.1,16)
     axis=FrequencyAxis(tuple(f))
     # Illustrative phenomenological parameters, not a published posterior.
-    model=phase_transition_spectrum(axis,PhaseTransitionParameters(.003,1e-10,.3,1.,2.2e-18))
+    model=phase_transition_spectrum(axis,PhaseTransitionParameters(.003,1e-10,.3,1.,2.2e-18),backend=backend,workers=workers)
     epochs=86400.*np.array([0,91,182,273])
     responses=[project_local_isotropic_background(
         model.strain,epochs,geometry=geometry,geometry_provenance=metadata,
-        sky=gauss_legendre_sky(n,2*n),generation=2) for n in (12,24)]
+        sky=gauss_legendre_sky(n,2*n),generation=2,backend=backend,workers=workers) for n in (12,24)]
     a,b=(np.stack([r.spectrum.values for r in x.spectra]) for x in responses)
     # These are tiny physical spectra; scale by their per-frequency
     # peak entries before computing Frobenius norms to avoid underflow.
@@ -48,7 +48,7 @@ def run(directory):
     assert (auto>0).all()
     # Complex cross-channel response remains present; do not zero it by symmetry.
     cross=b[:,:,[0,0,1],[1,2,2]]
-    return dict(model_manifest=json.loads(model.manifest_json),
+    return dict(backend=backend,workers=workers,model_manifest=json.loads(model.manifest_json),
                 strain_provenance=json.loads(model.strain.provenance.to_json()),
                 geometry=metadata.__dict__,epoch_days=(epochs/86400).tolist(),
                 omega=list(model.omega),strain_psd=model.strain.spectrum.values[:,0,0].real.tolist(),
@@ -64,4 +64,7 @@ def run(directory):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("orbit_directory",type=Path)
-    print(json.dumps(run(parser.parse_args().orbit_directory),indent=2))
+    parser.add_argument("--backend",choices=("rust","reference"),default="rust")
+    parser.add_argument("--workers",type=int,default=1)
+    args=parser.parse_args()
+    print(json.dumps(run(args.orbit_directory,args.backend,args.workers),indent=2))
