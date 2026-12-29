@@ -79,3 +79,5 @@ explicit observation/calibration/geometry metadata, and independent
 simulation realizations before closing a parent milestone. Do not
 treat the deterministic harmonic or illustrative correlated-noise
 pilot as a qualified broadband astrophysical dataset.
+
+LC-02.2 has a numerical local-response integration on shared ESA geometry. LC-02.3 qualifies native backend integration; LC-03.3 gates actual independent sky/strain stochastic realizations. Keep parent tasks open.

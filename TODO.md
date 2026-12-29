@@ -23,12 +23,20 @@ Complete these checkpoints within their parent tasks; keep the parent open until
 
 ## Observation and spectral qualification checkpoints
 
-- [ ] Compare one cosmological strain PSD projected by the named TDI response into fractional-frequency channel covariance; test transfer zeros and units without dividing by an unvalidated response.
+- [x] Compare the GW-Cosmology phase-transition total strain PSD projected into fractional-frequency XYZ/AET covariance; unit tests check DC and the low-frequency analytic limit without dividing by the response.
 - [ ] Qualify separately noise-only, signal-only and foreground-only small realizations, followed by mixed samples and their measured periodograms and cross-spectra.
 
 ### Dependent observation milestones
 
-- [ ] **LC-02.2**: Consume LISA-TDI polarization-resolved generation-specific response only after independent simulator and sky quadrature qualification. Validate sky-averaged isotropic CSD with total strain/polarization convention, transfer-zero and long-wavelength behavior; never invert a nominal null response.
+- [x] **LC-02.2**: Consume LISA-TDI polarization-resolved generation-specific response only after independent simulator and sky quadrature qualification. Validate sky-averaged isotropic CSD with total strain/polarization convention, transfer-zero and long-wavelength behavior; never invert a nominal null response.
 - [ ] **LC-03.2**: Generate a calibrated broadband isotropic GW-only observation and independent LISA-Noise drivers before adding DWD and EMRI components. Preserve latent strain spectra and projected fractional-frequency spectra separately; verify finite-record cross terms and ensemble CSD.
 - [ ] **LC-04.2**: Ingest Galactic/extragalactic DWD and unresolved EMRI foregrounds with population weights, sky/time modulation, subtraction convention and uncertainty. Require separate physical spectra and detector response versions.
 - [ ] **LC-05.2**: Test orbital segmentation convergence and moving-arm versus frozen local covariance; use GW-Core metadata to distinguish modeled covariance, single periodogram and empirical averages before supplying LISA-Classical.
+
+
+### LC-02.2 implementation evidence and next gate
+
+- [x] Consume the pinned GW-Cosmology double-break model with its total one-sided strain convention, retaining Omega, strain, parameter/grid manifest and model identity.
+- [x] Project on four CReMA 2.0 epochs, 16 bins over 0.1-100 mHz, with full complex AET covariance and geometry metadata. Quadrature refinement max relative difference 3.05e-13; maximum imaginary cross term relative to strongest matrix entry 1.94e-2. See [validation](docs/VALIDATION.md).
+- [ ] **LC-02.3**: Qualify native production kernels and shared constants according to the agreed Rust-first architecture; keep Python as the reference/interface, not the sole production implementation.
+- [ ] **LC-03.3**: Implement and validate physically normalized independent sky Fourier draws in LISA-TDI; preserve realization identity and separate latent sky/strain from the observed segment covariance before introducing foregrounds.

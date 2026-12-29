@@ -30,7 +30,8 @@ Python; optional Rust and C++ numerical kernels. Linux is the target platform. R
 
 ```bash
 python3 scripts/check_specification.py
-PYTHONPATH=src python3 -m unittest discover -s tests -v
+python3 -m pip install -r requirements-test.txt -e ".[spectral]"
+python3 -m unittest discover -s tests -v
 ```
 
 - [Requirements](SPECIFICATIONS.md)
@@ -43,3 +44,13 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 ## Licence
 
 GPL-3.0-only. See [LICENSE](LICENSE).
+
+## Local phase-transition observation model
+
+The optional spectral integration connects the pinned GW-Cosmology
+double-break Omega spectrum to the LISA-TDI generation-specific
+isotropic response via total one-sided strain PSD. It returns full
+complex XYZ/AET theoretical covariance per epoch with the separate
+latent model and geometry provenance. See [validation](docs/VALIDATION.md).
+No stationary approximation across all orbital epochs or stochastic
+observation claim is implied.
