@@ -45,3 +45,5 @@ jobs:
           LISA_COSMOLOGY_REQUIRE_NATIVE: "1"
           OPENBLAS_NUM_THREADS: "1"
         run: .venv/bin/python -m unittest discover -s tests -v
+      - name: Run the documented notebook evidence command
+        run: .venv/bin/python -m lisa_cosmology.observation_evidence "$RUNNER_TEMP/evidence"
