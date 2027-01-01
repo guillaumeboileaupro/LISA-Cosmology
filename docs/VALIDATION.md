@@ -53,3 +53,7 @@ nonstationary realization. Input model and geometry remain separate.
 The pilot reports all complex cross-spectra and model provenance as JSON.
 
 Native path: install `requirements-native.txt` and run the same pilot with `--backend rust --workers 4`. The native CI compares an end-to-end synthetic phase-transition spectrum and local covariance to the explicitly independent reference backend. The native CReMA pilot has not yet been executed; previous measured CReMA figures describe the Python reference.
+
+## Component-separated simulations (LC-03.1)
+
+`python -m lisa_cosmology.observation_evidence` generates cosmological-only, foreground-only and instrument-only records and their sum, at three epochs. It checks closure of the records, closure of the estimated CSD with cross terms, the complex CSD of each component and the independence of components. All checks passed for 41 seeds. Components that share random numbers are detected by a test. Limits: frozen arms within each epoch, assumed foreground and noise spectra, Gaussian data.

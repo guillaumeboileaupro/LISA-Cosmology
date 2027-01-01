@@ -83,5 +83,28 @@ class EvidenceTests(unittest.TestCase):
         self.assertTrue(evidence["checks"]["long_wavelength_error"]["passed"])
 
 
+    def test_components_that_share_random_numbers_are_reported(self):
+        real = np.random.SeedSequence
+
+        def shared(seed, spawn_key):
+            return real(seed, spawn_key=(0, *spawn_key[1:]))
+
+        with mock.patch.object(observation_evidence.np.random, "SeedSequence", shared):
+            arrays, evidence = observation_evidence.build(1, BACKEND)
+        self.assertFalse(evidence["checks"]["component_cross_max_standard_errors"]["passed"])
+        self.assertTrue(evidence["checks"]["estimated_csd_closure_error"]["passed"])
+        self.assertTrue(evidence["checks"]["single_component_csd_max_standard_errors"]["passed"])
+
+    def test_cross_terms_are_needed_for_closure(self):
+        arrays, evidence = observation_evidence.build(2, BACKEND)
+        x = arrays["spectra.npz"]
+        self.assertEqual(x["measured_component_pairs_csd"].shape[:2], (3, 3))
+        np.testing.assert_allclose(x["measured_component_pairs_csd"].sum(axis=(0, 1)),
+                                   x["measured_mean_csd"], rtol=0,
+                                   atol=1e-12*np.abs(x["measured_mean_csd"]).max())
+        self.assertGreater(evidence["measurements"][
+            "estimated_csd_error_without_cross_terms"], .01)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -25,7 +25,7 @@ The command creates a new directory, prints the evidence and exits with status 1
 | File | Content |
 | --- | --- |
 | `evidence.json` | Configuration, seed, software versions, model and geometry provenance, check values with limits, file digests; schema `lisa-cosmology/observation-evidence/1` |
-| `spectra.npz` | `frequency_hz`, `epochs_s`, `signal_omega`, `signal_strain_psd`, `foreground_strain_psd`; `signal_csd`, `foreground_csd`, `noise_csd`, `measured_mean_csd` (epoch, frequency, channel, channel) |
+| `spectra.npz` | `frequency_hz`, `epochs_s`, `signal_omega`, `signal_strain_psd`, `foreground_strain_psd`; `signal_csd`, `foreground_csd`, `noise_csd`, `measured_mean_csd` (epoch, frequency, channel, channel); `measured_component_pairs_csd` (component, component, epoch, frequency, channel, channel) |
 | `samples.npz` | First realization of `signal`, `foreground` and `noise` (epoch, sample, channel) |
 
 The three components are never merged in the files; their sum is the observation. Strain PSDs are total strain in Hz^-1. CSDs are fractional-frequency densities in Hz^-1 for A, E, T and second-generation TDI.
@@ -38,7 +38,13 @@ The three components are never merged in the files; their sum is the observation
 | Component linearity | 1e-12 | Projecting the summed strain equals summing the projected components |
 | Component auto sum | 1e-12 | Component auto spectra sum to the total auto spectra |
 | Measured component autos | 5 standard errors | Each component record has its own expected power at every epoch; 64 realizations per epoch |
+| Time-domain closure | 1e-12 | The observation minus two components gives back the third |
+| Estimated CSD closure | 1e-12 | The nine component pairs, including cross terms, sum to the CSD of the observation |
+| Single-component CSD | 5 standard errors | Each component alone reproduces its complex theoretical CSD |
+| Component cross CSD | 5 standard errors | Cross spectra between different components are consistent with zero |
 | Measured total | 5 standard errors | The periodogram of the summed records reproduces the complex total CSD at every epoch |
+
+The sum of estimated component spectra is not the estimated total: without the cross terms the difference reaches about 30 % of the largest element with 64 realizations.
 
 Matrix errors are relative to the largest element at each epoch and frequency. Every component, epoch and realization has its own random stream. Repeated runs in the same environment give identical files. Other NumPy, CPU or FFT versions can change the last digits, so compare values with tolerances and digests only within one environment.
 
