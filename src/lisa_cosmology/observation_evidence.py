@@ -97,6 +97,16 @@ def _whitened_errors(mean, model, count):
     return float(np.max(np.abs(white-np.eye(len(CHANNELS))))*sqrt(count*len(model)))
 
 
+def _cross_errors(mean, first, second, count):
+    """Whitened cross spectrum of two independent components, in standard errors."""
+    def factor(model):
+        scale = np.sqrt(np.einsum("fii->fi", model).real)
+        return np.linalg.cholesky(model/(scale[:, :, None]*scale[:, None, :]))*scale[:, :, None]
+    half = np.linalg.solve(factor(first), mean)
+    white = np.linalg.solve(factor(second), half.conj().swapaxes(1, 2)).mean(axis=0)
+    return float(np.max(np.abs(white))*sqrt(count*len(mean)))
+
+
 def _periodogram(samples):
     """One-sided X X^H per Hz; the modeled band excludes DC and Nyquist."""
     x = np.fft.rfft(samples, axis=0)
@@ -183,6 +193,8 @@ def build(seed: int, backend: str = "rust"):
     samplers = [[sampler(components[c, e]) for e in range(len(EPOCHS_S))]
                 for c in range(len(COMPONENTS))]
     mean = np.zeros_like(total)
+    pairs = np.zeros((len(COMPONENTS), len(COMPONENTS), *total.shape), complex)
+    sampled_closure = 0.
     component_autos = np.zeros((len(COMPONENTS), len(EPOCHS_S), len(f), 3))
     first = np.zeros((len(COMPONENTS), len(EPOCHS_S), AXIS.sample_count, 3))
     for e in range(len(EPOCHS_S)):
@@ -196,11 +208,32 @@ def build(seed: int, backend: str = "rust"):
                     "fii->fi", _periodogram(records[c])[inside]).real/REALIZATIONS
             if k == 0:
                 first[:, e] = records
-            mean[e] += _periodogram(sum(records))[inside]/REALIZATIONS
+            observed = sum(records)
+            # The stored sum must give back the last component in the time domain.
+            remainder = observed-records[0]-records[1]
+            sampled_closure = max(sampled_closure, float(
+                np.max(np.abs(remainder-records[2]))/np.max(np.abs(observed))))
+            mean[e] += _periodogram(observed)[inside]/REALIZATIONS
+            transforms = [np.fft.rfft(x, axis=0)[inside] for x in records]
+            for a, x in enumerate(transforms):
+                for b, y in enumerate(transforms):
+                    pairs[a, b, e] += 2*x[:, :, None]*y[:, None, :].conj()/(
+                        AXIS.sample_rate_hz*AXIS.sample_count*REALIZATIONS)
     ratio = component_autos/np.einsum("cefii->cefi", components).real
     for c, name in enumerate(COMPONENTS):
         checks[f"measured_{name}_autos_max_standard_errors"] = (float(np.max(np.abs(
             ratio[c].mean(axis=1)-1))*sqrt(REALIZATIONS*len(f))), STANDARD_ERRORS)
+    # Estimated spectra close only if the cross terms between components are kept.
+    checks["time_domain_closure_error"] = (sampled_closure, ROUNDOFF)
+    checks["estimated_csd_closure_error"] = (_scaled(pairs.sum(axis=(0, 1)), mean), ROUNDOFF)
+    checks["single_component_csd_max_standard_errors"] = (
+        max(_whitened_errors(pairs[c, c, e], components[c, e], REALIZATIONS)
+            for c in range(len(COMPONENTS)) for e in range(len(EPOCHS_S))), STANDARD_ERRORS)
+    checks["component_cross_max_standard_errors"] = (
+        max(_cross_errors(pairs[a, b, e], components[a, e], components[b, e], REALIZATIONS)
+            for a in range(len(COMPONENTS)) for b in range(a) for e in range(len(EPOCHS_S))),
+        STANDARD_ERRORS)
+    without_cross = np.einsum("aaefij->efij", pairs)
     checks["measured_total_max_standard_errors"] = (
         max(_whitened_errors(mean[e], total[e], REALIZATIONS) for e in range(len(EPOCHS_S))),
         STANDARD_ERRORS)
@@ -236,7 +269,8 @@ def build(seed: int, backend: str = "rust"):
         "measurements": {"in_band_mean_square_fractional_frequency": {
             name: (np.einsum("efii->e", components[c]).real
                    * AXIS.sample_rate_hz/AXIS.sample_count).tolist()
-            for c, name in enumerate(COMPONENTS)}},
+            for c, name in enumerate(COMPONENTS)},
+            "estimated_csd_error_without_cross_terms": _scaled(without_cross, mean)},
     }
     evidence["passed"] = all(c["passed"] for c in evidence["checks"].values())
     arrays = {
@@ -244,7 +278,7 @@ def build(seed: int, backend: str = "rust"):
             "frequency_hz": f, "epochs_s": np.array(EPOCHS_S), "signal_omega": np.array(signal.omega),
             "signal_strain_psd": signal_psd, "foreground_strain_psd": foreground_psd,
             **{f"{name}_csd": components[c] for c, name in enumerate(COMPONENTS)},
-            "measured_mean_csd": mean},
+            "measured_mean_csd": mean, "measured_component_pairs_csd": pairs},
         "samples.npz": {name: first[c] for c, name in enumerate(COMPONENTS)},
     }
     return arrays, evidence
